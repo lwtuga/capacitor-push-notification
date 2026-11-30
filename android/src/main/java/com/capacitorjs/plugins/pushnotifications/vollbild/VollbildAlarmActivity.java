@@ -121,8 +121,8 @@ public class VollbildAlarmActivity extends Activity {
             appOeffnen(null, null, false);
         });
         findViewById(R.id.tuga_vollbild_schliessen).setOnClickListener(v -> {
-            // Die Benachrichtigung bleibt, über sie lässt sich der Alarm erneut öffnen
             MessagingService.stopRingtone();
+            benachrichtigungEntfernen();
             finish();
         });
 
