@@ -27,7 +27,7 @@ import org.json.JSONObject;
  * - Gerät entsperrt und in Verwendung: Android zeigt dann nur eine Heads-up-Benachrichtigung, deshalb wird die
  *   Activity direkt gestartet. Aus dem Hintergrund erlaubt Android das nur mit "Über anderen Apps einblenden".
  * Die Einstellungen schreibt die App über Capacitor Preferences (Gruppe it.tuga.fireteam):
- * ricalarmton {ric: {alarmtona, alarmtonc, vollbild}}, resturls {db: url}, restdb, sprache.
+ * ricalarmton {ric: {alarmtona, alarmtonc, vollbild, rueckmeldung}}, resturls {db: url}, restdb, sprache.
  */
 public final class VollbildAlarm {
     static final String PREFS = "it.tuga.fireteam";
@@ -70,6 +70,23 @@ public final class VollbildAlarm {
         } catch (JSONException e) {
             Log.e(TAG, "ricalarmton nicht lesbar", e);
             return false;
+        }
+    }
+
+    /**
+     * Rückmeldung (Ich komme/Verzögert/Nicht verfügbar) nur, wenn die Sektion des RIC zum Mitglied gehört (Haupt-/Zweitsektion,
+     * Zug davon, Funktion), sonst nur App öffnen/Schließen. Fehlt der Wert (ältere App bzw. Backend), wie bisher mit Rückmeldung.
+     */
+    public static boolean isRueckmeldung(Context context, String ric) {
+        if (ric == null) {
+            return true;
+        }
+        try {
+            JSONObject ricKonfig = getRicAlarmton(context).optJSONObject(ric);
+            return ricKonfig == null || ricKonfig.optBoolean("rueckmeldung", true);
+        } catch (JSONException e) {
+            Log.e(TAG, "ricalarmton nicht lesbar", e);
+            return true;
         }
     }
 

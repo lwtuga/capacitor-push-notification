@@ -60,7 +60,7 @@ public class VollbildAlarmActivity extends Activity {
     private String notificationTag;
     private int notificationId;
     private boolean sendet;
-    private boolean mitEinsatz;
+    private boolean mitRueckmeldung;
     // nach "Verzögert": die Auswahl der Verzögerung wird angezeigt
     private boolean verzoegerungAuswahl;
     // ab Android 13 (OnBackInvokedCallback): Zurück in der Auswahl der Verzögerung, als Object wegen älterer Android-Versionen
@@ -204,8 +204,10 @@ public class VollbildAlarmActivity extends Activity {
         textView.setText(text != null ? text : "");
         karteFaerben(daten.getString("art"));
 
+        // Rückmeldung nur mit Einsatz und wenn die Sektion des RIC zum Mitglied gehört, sonst App öffnen/Schließen
         String einsatzId = daten.getString("einsatz");
-        mitEinsatz = einsatzId != null && !einsatzId.isEmpty() && !"null".equals(einsatzId);
+        mitRueckmeldung = einsatzId != null && !einsatzId.isEmpty() && !"null".equals(einsatzId)
+            && VollbildAlarm.isRueckmeldung(this, daten.getString("ric"));
         verzoegerungAuswahl = false;
         buttonsAnzeigen();
         statusAnzeigen(null, false);
@@ -240,11 +242,11 @@ public class VollbildAlarmActivity extends Activity {
     }
 
     private void buttonsAnzeigen() {
-        buttonsEinsatz.setVisibility(mitEinsatz && !verzoegerungAuswahl ? View.VISIBLE : View.GONE);
-        buttonsVerzoegerung.setVisibility(mitEinsatz && verzoegerungAuswahl ? View.VISIBLE : View.GONE);
-        buttonsOhneEinsatz.setVisibility(mitEinsatz ? View.GONE : View.VISIBLE);
+        buttonsEinsatz.setVisibility(mitRueckmeldung && !verzoegerungAuswahl ? View.VISIBLE : View.GONE);
+        buttonsVerzoegerung.setVisibility(mitRueckmeldung && verzoegerungAuswahl ? View.VISIBLE : View.GONE);
+        buttonsOhneEinsatz.setVisibility(mitRueckmeldung ? View.GONE : View.VISIBLE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            zurueckAbfangen(mitEinsatz && verzoegerungAuswahl);
+            zurueckAbfangen(mitRueckmeldung && verzoegerungAuswahl);
         }
     }
 
