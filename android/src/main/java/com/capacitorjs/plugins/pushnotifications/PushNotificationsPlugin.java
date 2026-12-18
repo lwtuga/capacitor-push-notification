@@ -35,6 +35,7 @@ import com.google.firebase.messaging.NotificationParams;
 import com.google.firebase.messaging.RemoteMessage;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -65,7 +66,7 @@ public class PushNotificationsPlugin extends Plugin {
             lastMessage = null;
         }
 
-        notificationChannelManager = new NotificationChannelManager(getActivity(), notificationManager, getConfig());
+        notificationChannelManager = new NotificationChannelManager(getActivity(), notificationManager);
     }
 
     @Override
@@ -559,7 +560,9 @@ public class PushNotificationsPlugin extends Plugin {
             String body = notification.getBody();
             String[] presentation = getConfig().getArray("presentationOptions");
             if (presentation != null) {
-                if (Arrays.asList(presentation).contains("alert")) {
+                // ab Capacitor 9 gibt es unter iOS kein "alert" mehr (stattdessen "banner"/"list"), Android zeigt bei allen drei an
+                List<String> presentationList = Arrays.asList(presentation);
+                if (presentationList.contains("alert") || presentationList.contains("banner") || presentationList.contains("list")) {
                     Bundle bundle = null;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         try {

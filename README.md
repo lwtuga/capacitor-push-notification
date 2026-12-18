@@ -85,9 +85,9 @@ From Android 8.0 (API level 26) and higher, notification channels are supported 
 
 You can configure the way the push notifications are displayed when the app is in foreground.
 
-| Prop                      | Type                              | Description                                                                                                                                                                                                                                                                                                                                                                                          | Since |
-| ------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`presentationOptions`** | <code>PresentationOption[]</code> | This is an array of strings you can combine. Possible values in the array are: - `badge`: badge count on the app icon is updated (default value) - `sound`: the device will ring/vibrate when the push notification is received - `alert`: the push notification is displayed in a native dialog An empty array can be provided if none of the options are desired. badge is only available for iOS. | 1.0.0 |
+| Prop                      | Type                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Since |
+| ------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`presentationOptions`** | <code>PresentationOption[]</code> | This is an array of strings you can combine. Possible values in the array are: - `badge`: badge count on the app icon is updated (default value) - `sound`: the device will ring/vibrate when the push notification is received - `alert`: the push notification is displayed in a native dialog. Only available on Android. - `banner`: the push notification is displayed as a banner. On Android, defaults to the same behavior as `alert`. - `list`: the push notification is displayed in the notification center. On Android, defaults to the same behavior as `alert`. An empty array can be provided if none of the options are desired. badge is only available for iOS. | 1.0.0 |
 
 ### Examples
 
@@ -97,7 +97,7 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": ["badge", "sound", "alert", "banner", "list"]
     }
   }
 }
@@ -113,7 +113,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     PushNotifications: {
-      presentationOptions: ["badge", "sound", "alert"],
+      presentationOptions: ["badge", "sound", "alert", "banner", "list"],
     },
   },
 };
@@ -199,6 +199,14 @@ const getDeliveredNotifications = async () => {
 * [`checkPermissionsDND()`](#checkpermissionsdnd)
 * [`requestPermissionsDND()`](#requestpermissionsdnd)
 * [`requestPermissionsDND2()`](#requestpermissionsdnd2)
+* [`checkAutostart()`](#checkautostart)
+* [`openAutostartSettings()`](#openautostartsettings)
+* [`checkFullScreenAlarm()`](#checkfullscreenalarm)
+* [`openFullScreenIntentSettings()`](#openfullscreenintentsettings)
+* [`openOverlaySettings()`](#openoverlaysettings)
+* [`openXiaomiPermissionSettings()`](#openxiaomipermissionsettings)
+* [`checkUnusedAppRestrictions()`](#checkunusedapprestrictions)
+* [`openUnusedAppRestrictionsSettings()`](#openunusedapprestrictionssettings)
 * [`addListener('registration', ...)`](#addlistenerregistration-)
 * [`addListener('registrationError', ...)`](#addlistenerregistrationerror-)
 * [`addListener('silentNotificationReceived', ...)`](#addlistenersilentnotificationreceived-)
@@ -298,7 +306,7 @@ createChannel(channel: Channel) => Promise<void>
 
 Create a notification channel.
 
-Only available on Android O or newer (SDK 26+).
+Only available on Android.
 
 | Param         | Type                                        |
 | ------------- | ------------------------------------------- |
@@ -317,7 +325,7 @@ deleteChannel(args: { id: string; }) => Promise<void>
 
 Delete a notification channel.
 
-Only available on Android O or newer (SDK 26+).
+Only available on Android.
 
 | Param      | Type                         |
 | ---------- | ---------------------------- |
@@ -336,7 +344,7 @@ listChannels() => Promise<ListChannelsResult>
 
 List the available notification channels.
 
-Only available on Android O or newer (SDK 26+).
+Only available on Android.
 
 **Returns:** <code>Promise&lt;<a href="#listchannelsresult">ListChannelsResult</a>&gt;</code>
 
@@ -443,6 +451,120 @@ requestPermissionsDND2.
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
 **Since:** 1.0.0
+
+--------------------
+
+
+### checkAutostart()
+
+```typescript
+checkAutostart() => Promise<{ value: 'true' | 'false' | 'unknown'; required: boolean; }>
+```
+
+Autostart bei Xiaomi (MIUI/HyperOS), nur Android.
+value: 'true' erlaubt bzw. nicht nötig, 'false' nicht erlaubt, 'unknown' nicht lesbar. required: Xiaomi Gerät
+
+**Returns:** <code>Promise&lt;{ value: 'true' | 'false' | 'unknown'; required: boolean; }&gt;</code>
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### openAutostartSettings()
+
+```typescript
+openAutostartSettings() => Promise<void>
+```
+
+Öffnet die Autostart Einstellungen bei Xiaomi (MIUI/HyperOS), nur Android.
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### checkFullScreenAlarm()
+
+```typescript
+checkFullScreenAlarm() => Promise<FullScreenAlarmStatus>
+```
+
+Berechtigungen für den Vollbild-Alarm (alle Alarme von RICs mit eingeschaltetem Vollbild), nur Android.
+
+**Returns:** <code>Promise&lt;<a href="#fullscreenalarmstatus">FullScreenAlarmStatus</a>&gt;</code>
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### openFullScreenIntentSettings()
+
+```typescript
+openFullScreenIntentSettings() => Promise<void>
+```
+
+Öffnet ab Android 14 die Einstellung "Vollbild-Benachrichtigungen" der App, davor die Benachrichtigungseinstellungen. Nur Android.
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### openOverlaySettings()
+
+```typescript
+openOverlaySettings() => Promise<void>
+```
+
+Öffnet die Einstellung "Über anderen Apps einblenden", nur Android.
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### openXiaomiPermissionSettings()
+
+```typescript
+openXiaomiPermissionSettings() => Promise<void>
+```
+
+Öffnet bei Xiaomi (MIUI/HyperOS) "Weitere Berechtigungen" der App (Sperrbildschirm, Pop-up-Fenster im Hintergrund), nur Android.
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### checkUnusedAppRestrictions()
+
+```typescript
+checkUnusedAppRestrictions() => Promise<{ value: 'true' | 'false' | 'unknown'; }>
+```
+
+"App-Aktivität bei Nichtnutzung pausieren" (App-Ruhezustand), nur Android.
+Ab Android 12 erhält eine pausierte App nach einigen Monaten ohne Nutzung keine Pushes mehr (auch keine
+FCM-Nachrichten mit hoher Priorität) und ihre Laufzeitberechtigungen werden zurückgesetzt.
+value: 'true' nicht aktiv bzw. ohne Auswirkung auf Pushes (vor Android 12), 'false' aktiv, 'unknown' nicht lesbar
+
+**Returns:** <code>Promise&lt;{ value: 'true' | 'false' | 'unknown'; }&gt;</code>
+
+**Since:** 8.0.0
+
+--------------------
+
+
+### openUnusedAppRestrictionsSettings()
+
+```typescript
+openUnusedAppRestrictionsSettings() => Promise<void>
+```
+
+Öffnet die Einstellung "App-Aktivität bei Nichtnutzung pausieren" der App (ab Android 12 in den App-Infos), nur Android.
+
+**Since:** 8.0.0
 
 --------------------
 
@@ -621,6 +743,20 @@ Remove all native listeners for this plugin.
 | **`receive`** | <code><a href="#permissionstate">PermissionState</a></code> | Permission state of receiving notifications. | 1.0.0 |
 
 
+#### FullScreenAlarmStatus
+
+Status der Berechtigungen für den Vollbild-Alarm (nur Android).
+
+| Prop                   | Type                                        | Description                                                                                    |
+| ---------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **`required`**         | <code>boolean</code>                        | Für mindestens einen RIC ist Vollbild eingeschaltet (Preferences ricalarmton)                  |
+| **`fullScreenIntent`** | <code>boolean</code>                        | Ab Android 14 "Vollbild-Benachrichtigungen" erlaubt, davor immer true                          |
+| **`overlay`**          | <code>boolean</code>                        | "Über anderen Apps einblenden": Vollbild auch bei entsperrtem Gerät                            |
+| **`xiaomi`**           | <code>boolean</code>                        | Xiaomi Gerät (MIUI/HyperOS)                                                                    |
+| **`xiaomiLockscreen`** | <code>'true' \| 'false' \| 'unknown'</code> | Xiaomi "Auf Sperrbildschirm anzeigen", bei anderen Herstellern 'true'                          |
+| **`xiaomiPopup`**      | <code>'true' \| 'false' \| 'unknown'</code> | Xiaomi "Pop-up-Fenster beim Ausführen im Hintergrund anzeigen", bei anderen Herstellern 'true' |
+
+
 #### PluginListenerHandle
 
 | Prop         | Type                                      |
@@ -658,7 +794,7 @@ Remove all native listeners for this plugin.
 
 The importance level. For more details, see the [Android Developer Docs](https://developer.android.com/reference/android/app/NotificationManager#IMPORTANCE_DEFAULT)
 
-<code>1 | 2 | 3 | 4 | 5</code>
+<code>0 | 1 | 2 | 3 | 4 | 5</code>
 
 
 #### Visibility

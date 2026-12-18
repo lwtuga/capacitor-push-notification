@@ -107,7 +107,7 @@
             "text": "1.0.0"
           }
         ],
-        "docs": "Create a notification channel.\r\n\r\nOnly available on Android O or newer (SDK 26+).",
+        "docs": "Create a notification channel.\r\n\r\nOnly available on Android.",
         "complexTypes": [
           "Channel"
         ],
@@ -130,7 +130,7 @@
             "text": "1.0.0"
           }
         ],
-        "docs": "Delete a notification channel.\r\n\r\nOnly available on Android O or newer (SDK 26+).",
+        "docs": "Delete a notification channel.\r\n\r\nOnly available on Android.",
         "complexTypes": [],
         "slug": "deletechannel"
       },
@@ -145,7 +145,7 @@
             "text": "1.0.0"
           }
         ],
-        "docs": "List the available notification channels.\r\n\r\nOnly available on Android O or newer (SDK 26+).",
+        "docs": "List the available notification channels.\r\n\r\nOnly available on Android.",
         "complexTypes": [
           "ListChannelsResult"
         ],
@@ -252,6 +252,128 @@
           "PermissionStatus"
         ],
         "slug": "requestpermissionsdnd2"
+      },
+      {
+        "name": "checkAutostart",
+        "signature": "() => Promise<{ value: 'true' | 'false' | 'unknown'; required: boolean; }>",
+        "parameters": [],
+        "returns": "Promise<{ value: 'true' | 'false' | 'unknown'; required: boolean; }>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Autostart bei Xiaomi (MIUI/HyperOS), nur Android.\r\nvalue: 'true' erlaubt bzw. nicht nötig, 'false' nicht erlaubt, 'unknown' nicht lesbar. required: Xiaomi Gerät",
+        "complexTypes": [],
+        "slug": "checkautostart"
+      },
+      {
+        "name": "openAutostartSettings",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Öffnet die Autostart Einstellungen bei Xiaomi (MIUI/HyperOS), nur Android.",
+        "complexTypes": [],
+        "slug": "openautostartsettings"
+      },
+      {
+        "name": "checkFullScreenAlarm",
+        "signature": "() => Promise<FullScreenAlarmStatus>",
+        "parameters": [],
+        "returns": "Promise<FullScreenAlarmStatus>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Berechtigungen für den Vollbild-Alarm (alle Alarme von RICs mit eingeschaltetem Vollbild), nur Android.",
+        "complexTypes": [
+          "FullScreenAlarmStatus"
+        ],
+        "slug": "checkfullscreenalarm"
+      },
+      {
+        "name": "openFullScreenIntentSettings",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Öffnet ab Android 14 die Einstellung \"Vollbild-Benachrichtigungen\" der App, davor die Benachrichtigungseinstellungen. Nur Android.",
+        "complexTypes": [],
+        "slug": "openfullscreenintentsettings"
+      },
+      {
+        "name": "openOverlaySettings",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Öffnet die Einstellung \"Über anderen Apps einblenden\", nur Android.",
+        "complexTypes": [],
+        "slug": "openoverlaysettings"
+      },
+      {
+        "name": "openXiaomiPermissionSettings",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Öffnet bei Xiaomi (MIUI/HyperOS) \"Weitere Berechtigungen\" der App (Sperrbildschirm, Pop-up-Fenster im Hintergrund), nur Android.",
+        "complexTypes": [],
+        "slug": "openxiaomipermissionsettings"
+      },
+      {
+        "name": "checkUnusedAppRestrictions",
+        "signature": "() => Promise<{ value: 'true' | 'false' | 'unknown'; }>",
+        "parameters": [],
+        "returns": "Promise<{ value: 'true' | 'false' | 'unknown'; }>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "\"App-Aktivität bei Nichtnutzung pausieren\" (App-Ruhezustand), nur Android.\r\nAb Android 12 erhält eine pausierte App nach einigen Monaten ohne Nutzung keine Pushes mehr (auch keine\r\nFCM-Nachrichten mit hoher Priorität) und ihre Laufzeitberechtigungen werden zurückgesetzt.\r\nvalue: 'true' nicht aktiv bzw. ohne Auswirkung auf Pushes (vor Android 12), 'false' aktiv, 'unknown' nicht lesbar",
+        "complexTypes": [],
+        "slug": "checkunusedapprestrictions"
+      },
+      {
+        "name": "openUnusedAppRestrictionsSettings",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [
+          {
+            "name": "since",
+            "text": "8.0.0"
+          }
+        ],
+        "docs": "Öffnet die Einstellung \"App-Aktivität bei Nichtnutzung pausieren\" der App (ab Android 12 in den App-Infos), nur Android.",
+        "complexTypes": [],
+        "slug": "openunusedapprestrictionssettings"
       },
       {
         "name": "addListener",
@@ -773,6 +895,62 @@
       ]
     },
     {
+      "name": "FullScreenAlarmStatus",
+      "slug": "fullscreenalarmstatus",
+      "docs": "Status der Berechtigungen für den Vollbild-Alarm (nur Android).",
+      "tags": [
+        {
+          "text": "8.0.0",
+          "name": "since"
+        }
+      ],
+      "methods": [],
+      "properties": [
+        {
+          "name": "required",
+          "tags": [],
+          "docs": "Für mindestens einen RIC ist Vollbild eingeschaltet (Preferences ricalarmton)",
+          "complexTypes": [],
+          "type": "boolean"
+        },
+        {
+          "name": "fullScreenIntent",
+          "tags": [],
+          "docs": "Ab Android 14 \"Vollbild-Benachrichtigungen\" erlaubt, davor immer true",
+          "complexTypes": [],
+          "type": "boolean"
+        },
+        {
+          "name": "overlay",
+          "tags": [],
+          "docs": "\"Über anderen Apps einblenden\": Vollbild auch bei entsperrtem Gerät",
+          "complexTypes": [],
+          "type": "boolean"
+        },
+        {
+          "name": "xiaomi",
+          "tags": [],
+          "docs": "Xiaomi Gerät (MIUI/HyperOS)",
+          "complexTypes": [],
+          "type": "boolean"
+        },
+        {
+          "name": "xiaomiLockscreen",
+          "tags": [],
+          "docs": "Xiaomi \"Auf Sperrbildschirm anzeigen\", bei anderen Herstellern 'true'",
+          "complexTypes": [],
+          "type": "'true' | 'false' | 'unknown'"
+        },
+        {
+          "name": "xiaomiPopup",
+          "tags": [],
+          "docs": "Xiaomi \"Pop-up-Fenster beim Ausführen im Hintergrund anzeigen\", bei anderen Herstellern 'true'",
+          "complexTypes": [],
+          "type": "'true' | 'false' | 'unknown'"
+        }
+      ]
+    },
+    {
       "name": "PluginListenerHandle",
       "slug": "pluginlistenerhandle",
       "docs": "",
@@ -886,6 +1064,10 @@
       "docs": "The importance level. For more details, see the [Android Developer Docs](https://developer.android.com/reference/android/app/NotificationManager#IMPORTANCE_DEFAULT)",
       "types": [
         {
+          "text": "0",
+          "complexTypes": []
+        },
+        {
           "text": "1",
           "complexTypes": []
         },
@@ -963,11 +1145,11 @@
               "name": "since"
             },
             {
-              "text": "[\"badge\", \"sound\", \"alert\"]",
+              "text": "[\"badge\", \"sound\", \"alert\", \"banner\", \"list\"]",
               "name": "example"
             }
           ],
-          "docs": "This is an array of strings you can combine. Possible values in the array are:\r\n  - `badge`: badge count on the app icon is updated (default value)\r\n  - `sound`: the device will ring/vibrate when the push notification is received\r\n  - `alert`: the push notification is displayed in a native dialog\r\n\r\nAn empty array can be provided if none of the options are desired.\r\n\r\nbadge is only available for iOS.",
+          "docs": "This is an array of strings you can combine. Possible values in the array are:\r\n  - `badge`: badge count on the app icon is updated (default value)\r\n  - `sound`: the device will ring/vibrate when the push notification is received\r\n  - `alert`: the push notification is displayed in a native dialog. Only available on Android.\r\n  - `banner`: the push notification is displayed as a banner. On Android, defaults to the same behavior as `alert`.\r\n  - `list`: the push notification is displayed in the notification center. On Android, defaults to the same behavior as `alert`.\r\n\r\nAn empty array can be provided if none of the options are desired.\r\n\r\nbadge is only available for iOS.",
           "complexTypes": [
             "PresentationOption"
           ],
