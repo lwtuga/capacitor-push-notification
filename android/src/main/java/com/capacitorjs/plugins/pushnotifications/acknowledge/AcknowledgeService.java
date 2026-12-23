@@ -29,7 +29,8 @@ public class AcknowledgeService {
                 ackStorage = new NotificationStorage(context.getContentResolver());
 
                 CapConfig capConfig = CapConfig.loadDefault(context.getApplicationContext());
-                apiUrl = capConfig.getString("plugins.PushNotifications.apiUrl", "http://localhost:5000/api/");
+                // Capacitor 9: CapConfig.getString(key, default) entfernt, gleicher Wert über die Plugin-Konfiguration
+                apiUrl = capConfig.getPluginConfiguration("PushNotifications").getString("apiUrl", "http://localhost:5000/api/");
             }
         } catch (Exception ex) {
             Log.e("AcknowledgeService", "ackNotification exception : " + ex.getMessage());

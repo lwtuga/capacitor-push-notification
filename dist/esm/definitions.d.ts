@@ -1,5 +1,5 @@
 import type { PermissionState, PluginListenerHandle } from '@capacitor/core';
-export type PresentationOption = 'badge' | 'sound' | 'alert' | 'criticalAlert';
+export type PresentationOption = 'badge' | 'sound' | 'alert' | 'banner' | 'list' | 'criticalAlert';
 declare module '@capacitor/cli' {
     interface PluginsConfig {
         /**
