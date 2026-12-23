@@ -96,6 +96,9 @@ public class MessagingService extends FirebaseMessagingService {
               int sv1 = audioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION);
               Log.i("MessagingService", "sv1 "+sv1);
 							// Resetting the original ring mode, volume and dnd mode
+              // Lautstärke/Klingelmodus erst zurücksetzen, wenn der Ton des Kanals (z.B. Pager, ca. 14 s) fertig ist
+              final long soundDauerMs = ermittleSoundDauerMs(bundle);
+              Log.i("MessagingService", "soundDauerMs " + soundDauerMs);
               int finalOriginalRingMode = originalRingMode;
               new Handler(Looper.getMainLooper()).postDelayed(() -> {
                   try {
@@ -119,7 +122,7 @@ public class MessagingService extends FirebaseMessagingService {
                   }
                   int sv2 = audioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION);
                   Log.i("MessagingService", "sv2 "+sv2);
-								}, getSoundFileDuration(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)));
+								}, soundDauerMs);
 						}
 					}
 				}
@@ -127,6 +130,43 @@ public class MessagingService extends FirebaseMessagingService {
         this.acknowledgeService.initContent(this);
         this.acknowledgeService.newNotification(intent);
         Log.i("MessagingService", "intent exit");
+    }
+
+    /**
+     * Dauer des Tons, der für diese Nachricht gespielt wird: Ton des Benachrichtigungskanals (aus den FCM-Extras),
+     * sonst der längste Kanalton der App, mindestens der Standardton. Bis dahin bleibt die Lautstärke für den
+     * kritischen Alarm angehoben; wird sie früher zurückgesetzt, verstummt ein langer Ton (Pager) nach wenigen Sekunden.
+     */
+    private long ermittleSoundDauerMs(Bundle bundle) {
+        long dauer = getSoundFileDuration(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                var nm = (NotificationManager) getSystemService(ContextWrapper.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    String channelId = null;
+                    for (String key : bundle.keySet()) {
+                        if (key != null && key.endsWith("android_channel_id")) {
+                            channelId = bundle.getString(key);
+                            break;
+                        }
+                    }
+                    var channel = channelId != null ? nm.getNotificationChannel(channelId) : null;
+                    if (channel != null) {
+                        if (channel.getSound() != null) dauer = Math.max(dauer, getSoundFileDuration(channel.getSound()));
+                    } else {
+                        // Kanal unbekannt: längster eigener Ton aller Kanäle
+                        for (var c : nm.getNotificationChannels()) {
+                            if (c.getSound() != null && "android.resource".equals(c.getSound().getScheme())) {
+                                dauer = Math.max(dauer, getSoundFileDuration(c.getSound()));
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e("MessagingService", "Dauer des Kanaltons nicht ermittelt", e);
+        }
+        return Math.min(Math.max(dauer + 1500, 3000), 30000);
     }
 
     public int getSoundFileDuration(Uri uri) {

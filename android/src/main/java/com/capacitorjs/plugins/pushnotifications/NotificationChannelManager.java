@@ -106,8 +106,13 @@ public class NotificationChannelManager {
     public void deleteChannel(PluginCall call) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             String channelId = call.getString("id");
-            notificationManager.deleteNotificationChannel(channelId);
-            call.resolve();
+            try {
+                notificationManager.deleteNotificationChannel(channelId);
+                call.resolve();
+            } catch (SecurityException e) {
+                // z.B. Kanal eines laufenden Foreground-Service (Hintergrund-Standort): nicht löschbar, App darf nicht abstürzen
+                call.reject("Channel cannot be deleted: " + e.getMessage());
+            }
         } else {
             call.unavailable();
         }
